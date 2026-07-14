@@ -1,0 +1,700 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>パソコンのきほん れんしゅうじょう</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: "Hiragino Maru Gothic ProN", "Hiragino Sans", "BIZ UDGothic",
+                 "Yu Gothic", "Meiryo", sans-serif;
+    font-size: 20px;
+    line-height: 1.8;
+    color: #333;
+    background: #fdf8ef;
+  }
+
+  /* ---------- じょうぶの すすみぐあいバー ---------- */
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: #fffdf7;
+    border-bottom: 3px solid #f0e2c8;
+    padding: 12px 16px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    flex-wrap: wrap;
+    box-shadow: 0 2px 8px rgba(0,0,0,.08);
+  }
+  .topbar .count {
+    font-size: 22px;
+    font-weight: bold;
+    white-space: nowrap;
+  }
+  .bar-outer {
+    flex: 1;
+    min-width: 140px;
+    height: 22px;
+    background: #eee4d0;
+    border-radius: 11px;
+    overflow: hidden;
+  }
+  .bar-inner {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #ffb74d, #66bb6a);
+    border-radius: 11px;
+    transition: width .4s ease;
+  }
+  #reset-btn {
+    font-size: 17px;
+    font-family: inherit;
+    padding: 8px 16px;
+    border: 2px solid #e0a8a8;
+    background: #fff;
+    color: #c0392b;
+    border-radius: 10px;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  #reset-btn:hover { background: #ffecec; }
+
+  /* ---------- ぜんたい ---------- */
+  header.hero {
+    text-align: center;
+    padding: 44px 16px 26px;
+  }
+  header.hero h1 {
+    font-size: 34px;
+    color: #4b3a24;
+    margin-bottom: 12px;
+  }
+  header.hero p { font-size: 21px; color: #6b5b41; }
+
+  .touch-note {
+    display: none;
+    max-width: 760px;
+    margin: 0 auto 20px;
+    padding: 16px 20px;
+    background: #fff3cd;
+    border: 3px solid #f1c40f;
+    border-radius: 14px;
+    font-size: 19px;
+  }
+  @media (hover: none) {
+    .touch-note { display: block; }
+  }
+
+  main {
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 0 16px 60px;
+  }
+
+  /* ---------- レッスンカード ---------- */
+  .card {
+    background: #fff;
+    border: 3px solid #ead9b8;
+    border-radius: 18px;
+    padding: 26px 24px;
+    margin-bottom: 34px;
+    box-shadow: 0 4px 10px rgba(120, 90, 40, .08);
+    transition: border-color .3s;
+  }
+  .card.done { border-color: #66bb6a; background: #f6fff6; }
+
+  .card-head {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 8px;
+    flex-wrap: wrap;
+  }
+  .num {
+    flex: none;
+    width: 46px;
+    height: 46px;
+    border-radius: 50%;
+    background: #ffb74d;
+    color: #fff;
+    font-size: 24px;
+    font-weight: bold;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .card.done .num { background: #66bb6a; }
+  .card h2 { font-size: 26px; color: #4b3a24; }
+
+  .badge {
+    display: none;
+    margin-left: auto;
+    font-size: 20px;
+    font-weight: bold;
+    color: #2e7d32;
+    background: #dcf5dc;
+    border: 2px solid #66bb6a;
+    border-radius: 999px;
+    padding: 4px 14px;
+  }
+  .card.done .badge { display: inline-block; }
+
+  .desc { color: #6b5b41; margin-bottom: 16px; }
+
+  .practice {
+    background: #fbf6ec;
+    border: 2px dashed #d8c49a;
+    border-radius: 14px;
+    padding: 22px 18px;
+    text-align: center;
+  }
+
+  .hint { font-size: 18px; color: #b26a00; min-height: 1.6em; margin-top: 10px; }
+
+  /* れんしゅう1: ほし */
+  .stars { display: flex; justify-content: center; gap: 30px; font-size: 54px; }
+  .star {
+    cursor: pointer;
+    filter: grayscale(1) opacity(.45);
+    transition: filter .25s, transform .25s;
+    user-select: none;
+    position: relative;
+  }
+  .star .star-no {
+    position: absolute;
+    bottom: -22px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 16px;
+    color: #a08c66;
+  }
+  .star.lit {
+    filter: none;
+    transform: scale(1.25);
+    text-shadow: 0 0 18px #ffd54f;
+  }
+  .stars { padding-bottom: 26px; }
+
+  /* おおきな ボタン */
+  .big-btn {
+    font-size: 22px;
+    font-family: inherit;
+    padding: 14px 34px;
+    border: none;
+    border-radius: 14px;
+    background: #42a5f5;
+    color: #fff;
+    cursor: pointer;
+    box-shadow: 0 4px 0 #1e88e5;
+  }
+  .big-btn:active { transform: translateY(3px); box-shadow: 0 1px 0 #1e88e5; }
+  .click-count { font-size: 22px; margin-top: 14px; }
+
+  /* れんしゅう3: フォルダ */
+  .folder-icon { font-size: 70px; cursor: pointer; user-select: none; display: inline-block; }
+  .folder-inside {
+    display: none;
+    margin-top: 14px;
+    font-size: 34px;
+    letter-spacing: 10px;
+  }
+  .folder-inside.open { display: block; }
+
+  /* れんしゅう4: みぎクリック */
+  .rclick-area {
+    height: 130px;
+    background: #e8f4fd;
+    border: 2px solid #90caf9;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #1565c0;
+    cursor: context-menu;
+    user-select: none;
+  }
+  .ctx-menu {
+    position: fixed;
+    display: none;
+    background: #fff;
+    border: 2px solid #bbb;
+    border-radius: 10px;
+    box-shadow: 0 6px 18px rgba(0,0,0,.2);
+    z-index: 200;
+    min-width: 210px;
+    overflow: hidden;
+  }
+  .ctx-menu button {
+    display: block;
+    width: 100%;
+    font-size: 19px;
+    font-family: inherit;
+    text-align: left;
+    padding: 12px 18px;
+    border: none;
+    background: #fff;
+    cursor: pointer;
+  }
+  .ctx-menu button:hover { background: #e3f2fd; }
+
+  /* れんしゅう5: ドラッグ */
+  .dnd-wrap {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 34px;
+    flex-wrap: wrap;
+  }
+  .dnd-files { display: flex; gap: 22px; font-size: 50px; }
+  .dnd-file { cursor: grab; user-select: none; }
+  .dnd-file:active { cursor: grabbing; }
+  .dnd-file.dropped { display: none; }
+  .drop-zone {
+    width: 170px;
+    height: 130px;
+    border: 4px dashed #a1887f;
+    border-radius: 16px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font-size: 44px;
+    color: #6d4c41;
+    background: #fff8f0;
+    transition: background .2s, border-color .2s;
+  }
+  .drop-zone.over { background: #ffe0b2; border-color: #ff9800; }
+  .drop-zone .zone-label { font-size: 16px; }
+  .drop-count { font-size: 19px; margin-top: 12px; }
+
+  /* れんしゅう6: スクロール */
+  .scroll-box {
+    height: 190px;
+    overflow-y: scroll;
+    background: #fff;
+    border: 2px solid #ccc;
+    border-radius: 12px;
+    padding: 16px;
+    text-align: left;
+  }
+  .scroll-box p { margin-bottom: 22px; color: #777; }
+
+  /* れんしゅう7: せんたく */
+  .select-me {
+    background: #fff59d;
+    padding: 4px 8px;
+    border-radius: 6px;
+    font-size: 23px;
+  }
+  ::selection { background: #64b5f6; color: #fff; }
+
+  /* れんしゅう8: キーボード */
+  #type-input {
+    font-size: 26px;
+    font-family: inherit;
+    padding: 10px 16px;
+    width: 220px;
+    max-width: 100%;
+    border: 3px solid #90caf9;
+    border-radius: 12px;
+    text-align: center;
+  }
+  #type-input:focus { outline: 3px solid #42a5f5; }
+
+  /* ---------- おいわいバナー ---------- */
+  #celebrate {
+    display: none;
+    text-align: center;
+    background: linear-gradient(135deg, #fff3c4, #ffe0ec);
+    border: 4px solid #ffb300;
+    border-radius: 22px;
+    padding: 40px 20px;
+    margin-bottom: 40px;
+  }
+  #celebrate.show { display: block; }
+  #celebrate .party { font-size: 60px; }
+  #celebrate h2 { font-size: 32px; color: #bf360c; margin: 10px 0; }
+
+  footer {
+    text-align: center;
+    padding: 30px 16px 50px;
+    color: #a08c66;
+    font-size: 17px;
+  }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <span class="count">できた <span id="done-count">0</span> / 8</span>
+  <div class="bar-outer"><div class="bar-inner" id="bar"></div></div>
+  <button id="reset-btn" type="button">やり直す</button>
+</div>
+
+<header class="hero">
+  <h1>🖥️ パソコンのきほん れんしゅうじょう</h1>
+  <p>マウスと キーボードの つかいかたを<br>ひとつずつ ためして おぼえよう！</p>
+</header>
+
+<div class="touch-note">
+  📱 この ページは <b>パソコン向け</b>です。<br>
+  マウスの ついた パソコンで ひらくと、ぜんぶの れんしゅうが できます。
+</div>
+
+<main>
+
+  <!-- 1 -->
+  <section class="card" id="card-1">
+    <div class="card-head">
+      <span class="num">1</span>
+      <h2>マウスを うごかす</h2>
+      <span class="badge">✅ できた！</span>
+    </div>
+    <p class="desc">マウスを うごかして、やじるし（カーソル）を 3つの ほしに じゅんばんに かさねてみよう。さわるだけで だいじょうぶ、クリックは いらないよ。</p>
+    <div class="practice">
+      <div class="stars">
+        <span class="star" data-star="1">⭐<span class="star-no">1</span></span>
+        <span class="star" data-star="2">⭐<span class="star-no">2</span></span>
+        <span class="star" data-star="3">⭐<span class="star-no">3</span></span>
+      </div>
+      <p class="hint" id="hint-1">ほしに カーソルを かさねると ひかるよ</p>
+    </div>
+  </section>
+
+  <!-- 2 -->
+  <section class="card" id="card-2">
+    <div class="card-head">
+      <span class="num">2</span>
+      <h2>クリック</h2>
+      <span class="badge">✅ できた！</span>
+    </div>
+    <p class="desc">マウスの <b>ひだりの ボタン</b>を「カチッ」と おすことを クリックと いうよ。したの ボタンを 5かい クリックしてみよう。</p>
+    <div class="practice">
+      <button class="big-btn" id="click-btn" type="button">ここを クリック！</button>
+      <p class="click-count" id="click-count">いま 0 かい</p>
+    </div>
+  </section>
+
+  <!-- 3 -->
+  <section class="card" id="card-3">
+    <div class="card-head">
+      <span class="num">3</span>
+      <h2>ダブルクリック</h2>
+      <span class="badge">✅ できた！</span>
+    </div>
+    <p class="desc">すばやく 2かい つづけて クリックすることを ダブルクリックと いうよ。したの フォルダを ダブルクリックして あけてみよう。</p>
+    <div class="practice">
+      <span class="folder-icon" id="folder">📁</span>
+      <div class="folder-inside" id="folder-inside">🖼️ 📄 🎵</div>
+      <p class="hint" id="hint-3"></p>
+    </div>
+  </section>
+
+  <!-- 4 -->
+  <section class="card" id="card-4">
+    <div class="card-head">
+      <span class="num">4</span>
+      <h2>右クリック</h2>
+      <span class="badge">✅ できた！</span>
+    </div>
+    <p class="desc">マウスの <b>みぎの ボタン</b>を おすと、メニューが でてくるよ。したの みずいろの ばしょで 右クリックして、「✅ これを選ぶ」を クリックしてみよう。</p>
+    <div class="practice">
+      <div class="rclick-area" id="rclick-area">ここで 右クリック！</div>
+      <p class="hint" id="hint-4"></p>
+    </div>
+  </section>
+
+  <!-- 5 -->
+  <section class="card" id="card-5">
+    <div class="card-head">
+      <span class="num">5</span>
+      <h2>ドラッグ＆ドロップ</h2>
+      <span class="badge">✅ できた！</span>
+    </div>
+    <p class="desc">ボタンを おしたまま うごかして、めあての ばしょで はなすことを ドラッグ＆ドロップと いうよ。3つの ファイルを フォルダに いれてみよう。</p>
+    <div class="practice">
+      <div class="dnd-wrap">
+        <div class="dnd-files">
+          <span class="dnd-file" id="file-a" draggable="true">📄</span>
+          <span class="dnd-file" id="file-b" draggable="true">🖼️</span>
+          <span class="dnd-file" id="file-c" draggable="true">🎵</span>
+        </div>
+        <div class="drop-zone" id="drop-zone">
+          <span id="drop-zone-icon">📁</span>
+          <span class="zone-label">ここに いれてね</span>
+        </div>
+      </div>
+      <p class="drop-count" id="drop-count">いれた かず: 0 / 3</p>
+    </div>
+  </section>
+
+  <!-- 6 -->
+  <section class="card" id="card-6">
+    <div class="card-head">
+      <span class="num">6</span>
+      <h2>スクロール</h2>
+      <span class="badge">✅ できた！</span>
+    </div>
+    <p class="desc">マウスの まんなかの ホイールを コロコロ まわすと、がめんが うごくよ。したの わくの なかを いちばん したまで スクロールして、ボタンを クリックしよう。</p>
+    <div class="practice">
+      <div class="scroll-box" id="scroll-box">
+        <p>ここから スタート！ したに むかって スクロールしてね。</p>
+        <p>ホイールを 手まえに まわすと、したに すすむよ。</p>
+        <p>まだまだ したに あるよ。</p>
+        <p>いい ちょうし！ そのまま つづけよう。</p>
+        <p>もう すこしだよ。</p>
+        <p>あと ちょっと！</p>
+        <p>みえてきたかな？</p>
+        <button class="big-btn" id="scroll-btn" type="button">みつけた！ ここを クリック</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 7 -->
+  <section class="card" id="card-7">
+    <div class="card-head">
+      <span class="num">7</span>
+      <h2>文字の せんたく</h2>
+      <span class="badge">✅ できた！</span>
+    </div>
+    <p class="desc">もじの はじめで ボタンを おしたまま よこに うごかすと、もじを えらべるよ。きいろの ぶんしょうを ドラッグして えらんでみよう。</p>
+    <div class="practice">
+      <p><span class="select-me" id="select-me">この ぶんしょうを ドラッグして えらんでね</span></p>
+      <p class="hint" id="hint-7"></p>
+    </div>
+  </section>
+
+  <!-- 8 -->
+  <section class="card" id="card-8">
+    <div class="card-head">
+      <span class="num">8</span>
+      <h2>キーボード入力</h2>
+      <span class="badge">✅ できた！</span>
+    </div>
+    <p class="desc">さいごは キーボード！ したの わくを クリックしてから、キーボードの <b>a</b> <b>b</b> <b>c</b> を じゅんばんに おしてみよう。</p>
+    <div class="practice">
+      <input id="type-input" type="text" autocomplete="off" placeholder="ここに abc">
+      <p class="hint" id="hint-8"></p>
+    </div>
+  </section>
+
+  <!-- おいわい -->
+  <section id="celebrate">
+    <div class="party">🎉🎊🎉</div>
+    <h2>ぜんぶ できました！</h2>
+    <p>おめでとう！ きみは もう パソコンの きほんが バッチリだよ。<br>なんども れんしゅうしたいときは、うえの「やり直す」を おしてね。</p>
+  </section>
+
+</main>
+
+<div class="ctx-menu" id="ctx-menu">
+  <button type="button" id="ctx-ok">✅ これを選ぶ</button>
+  <button type="button" id="ctx-no">なにも しない</button>
+</div>
+
+<footer>ゆっくりで だいじょうぶ。できたら ✅ が つくよ。</footer>
+
+<script>
+(function () {
+  'use strict';
+
+  var TOTAL = 8;
+  var KEY = 'pc-kihon-progress-v1';
+
+  function load() {
+    try {
+      var a = JSON.parse(localStorage.getItem(KEY));
+      if (Array.isArray(a) && a.length === TOTAL) return a.map(Boolean);
+    } catch (e) { /* こわれた データは むし */ }
+    return new Array(TOTAL).fill(false);
+  }
+
+  var done = load();
+
+  function save() {
+    try { localStorage.setItem(KEY, JSON.stringify(done)); } catch (e) {}
+  }
+
+  function render() {
+    var n = done.filter(Boolean).length;
+    document.getElementById('done-count').textContent = n;
+    document.getElementById('bar').style.width = (n / TOTAL * 100) + '%';
+    for (var i = 0; i < TOTAL; i++) {
+      document.getElementById('card-' + (i + 1)).classList.toggle('done', done[i]);
+    }
+    document.getElementById('celebrate').classList.toggle('show', n === TOTAL);
+  }
+
+  function complete(lesson) {
+    var i = lesson - 1;
+    if (done[i]) return;
+    done[i] = true;
+    save();
+    render();
+    if (done.every(Boolean)) {
+      setTimeout(function () {
+        document.getElementById('celebrate').scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }, 300);
+    }
+  }
+
+  /* ---- やり直す ---- */
+  document.getElementById('reset-btn').addEventListener('click', function () {
+    if (!confirm('さいしょから やりなおしますか？')) return;
+    done = new Array(TOTAL).fill(false);
+    try { localStorage.removeItem(KEY); } catch (e) {}
+    location.reload();
+  });
+
+  /* ---- 1: ホバー ---- */
+  var litStars = 0;
+  Array.prototype.forEach.call(document.querySelectorAll('.star'), function (star) {
+    star.addEventListener('mouseenter', function () {
+      if (star.classList.contains('lit')) return;
+      star.classList.add('lit');
+      litStars++;
+      if (litStars === 3) {
+        document.getElementById('hint-1').textContent = 'ぜんぶ ひかった！ すごい！';
+        complete(1);
+      }
+    });
+  });
+  if (done[0]) {
+    Array.prototype.forEach.call(document.querySelectorAll('.star'), function (s) { s.classList.add('lit'); });
+  }
+
+  /* ---- 2: クリック ---- */
+  var NEED_CLICKS = 5;
+  var clicks = done[1] ? NEED_CLICKS : 0;
+  var clickCountEl = document.getElementById('click-count');
+  if (done[1]) clickCountEl.textContent = 'いま ' + NEED_CLICKS + ' かい';
+  document.getElementById('click-btn').addEventListener('click', function () {
+    if (clicks >= NEED_CLICKS) return;
+    clicks++;
+    clickCountEl.textContent = 'いま ' + clicks + ' かい';
+    if (clicks === NEED_CLICKS) {
+      clickCountEl.textContent = '5かい クリック できた！';
+      complete(2);
+    }
+  });
+
+  /* ---- 3: ダブルクリック ---- */
+  var folder = document.getElementById('folder');
+  var folderInside = document.getElementById('folder-inside');
+  var hint3 = document.getElementById('hint-3');
+  function openFolder() {
+    folder.textContent = '📂';
+    folderInside.classList.add('open');
+    hint3.textContent = 'フォルダが ひらいた！ なかみが みえるね。';
+  }
+  folder.addEventListener('click', function () {
+    if (done[2]) return;
+    hint3.textContent = 'おしい！ もっとすばやく2回 クリックしてみよう。';
+  });
+  folder.addEventListener('dblclick', function () {
+    openFolder();
+    complete(3);
+  });
+  if (done[2]) openFolder();
+
+  /* ---- 4: 右クリック ---- */
+  var ctxMenu = document.getElementById('ctx-menu');
+  var rclickArea = document.getElementById('rclick-area');
+  rclickArea.addEventListener('contextmenu', function (e) {
+    e.preventDefault();
+    ctxMenu.style.display = 'block';
+    var w = ctxMenu.offsetWidth, h = ctxMenu.offsetHeight;
+    ctxMenu.style.left = Math.min(e.clientX, window.innerWidth - w - 8) + 'px';
+    ctxMenu.style.top = Math.min(e.clientY, window.innerHeight - h - 8) + 'px';
+  });
+  function hideCtx() { ctxMenu.style.display = 'none'; }
+  document.getElementById('ctx-ok').addEventListener('click', function () {
+    hideCtx();
+    document.getElementById('hint-4').textContent = 'メニューから えらべたね！';
+    complete(4);
+  });
+  document.getElementById('ctx-no').addEventListener('click', hideCtx);
+  document.addEventListener('click', function (e) {
+    if (!ctxMenu.contains(e.target)) hideCtx();
+  });
+
+  /* ---- 5: ドラッグ＆ドロップ ---- */
+  var dropZone = document.getElementById('drop-zone');
+  var droppedFiles = {};
+  var droppedTotal = done[4] ? 3 : 0;
+  var dropCountEl = document.getElementById('drop-count');
+  function renderDrop() {
+    dropCountEl.textContent = droppedTotal >= 3 ? 'ぜんぶ いれられた！' : 'いれた かず: ' + droppedTotal + ' / 3';
+    if (droppedTotal >= 3) document.getElementById('drop-zone-icon').textContent = '📂';
+  }
+  Array.prototype.forEach.call(document.querySelectorAll('.dnd-file'), function (f) {
+    f.addEventListener('dragstart', function (e) {
+      e.dataTransfer.setData('text/plain', f.id);
+      e.dataTransfer.effectAllowed = 'move';
+    });
+    if (done[4]) f.classList.add('dropped');
+  });
+  dropZone.addEventListener('dragover', function (e) {
+    e.preventDefault();
+    e.dataTransfer.dropEffect = 'move';
+    dropZone.classList.add('over');
+  });
+  dropZone.addEventListener('dragleave', function () { dropZone.classList.remove('over'); });
+  dropZone.addEventListener('drop', function (e) {
+    e.preventDefault();
+    dropZone.classList.remove('over');
+    var id = e.dataTransfer.getData('text/plain');
+    var el = id && document.getElementById(id);
+    if (!el || !el.classList.contains('dnd-file') || droppedFiles[id]) return;
+    droppedFiles[id] = true;
+    el.classList.add('dropped');
+    droppedTotal++;
+    renderDrop();
+    if (droppedTotal >= 3) complete(5);
+  });
+  renderDrop();
+
+  /* ---- 6: スクロール ---- */
+  document.getElementById('scroll-btn').addEventListener('click', function () {
+    complete(6);
+  });
+
+  /* ---- 7: 文字のせんたく ---- */
+  var selectTarget = document.getElementById('select-me');
+  function checkSelection() {
+    if (done[6]) return;
+    var sel = window.getSelection();
+    if (!sel || sel.isCollapsed) return;
+    var text = sel.toString().trim();
+    if (text.length >= 5 && sel.containsNode(selectTarget, true)) {
+      document.getElementById('hint-7').textContent = 'じょうずに えらべたね！';
+      complete(7);
+    }
+  }
+  document.addEventListener('mouseup', function () { setTimeout(checkSelection, 0); });
+  document.addEventListener('selectionchange', checkSelection);
+
+  /* ---- 8: キーボード ---- */
+  var typeInput = document.getElementById('type-input');
+  typeInput.addEventListener('input', function () {
+    if (typeInput.value.trim().toLowerCase() === 'abc') {
+      document.getElementById('hint-8').textContent = 'キーボードも バッチリ！';
+      complete(8);
+    }
+  });
+  if (done[7]) {
+    typeInput.value = 'abc';
+    document.getElementById('hint-8').textContent = 'キーボードも バッチリ！';
+  }
+
+  render();
+})();
+</script>
+</body>
+</html>
